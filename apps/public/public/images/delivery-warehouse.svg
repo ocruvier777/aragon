@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#2a3040"/>
+  <rect x="2" y="2" width="1916" height="1076" fill="none" stroke="#8C9398" stroke-width="1" stroke-dasharray="8,4" opacity="0.3"/>
+  <text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" fill="#8C9398" font-family="sans-serif" font-size="64.8" font-weight="600" opacity="0.7">Entrega en Zona Industrial</text>
+  <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#8C9398" font-family="sans-serif" font-size="37.800000000000004" opacity="0.4">1920×1080</text>
+</svg>

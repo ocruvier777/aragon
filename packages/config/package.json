@@ -1,0 +1,15 @@
+{
+  "name": "@aragon/config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "tailwind-preset.ts",
+  "files": [
+    "tailwind-preset.ts"
+  ],
+  "exports": {
+    "./tailwind-preset": "./tailwind-preset.ts"
+  },
+  "dependencies": {
+    "tailwindcss": "^3.4.1"
+  }
+}

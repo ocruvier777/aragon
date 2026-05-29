@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="90" viewBox="0 0 360 90">
+  <rect width="360" height="90" fill="none"/>
+  <text x="180" y="40" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif" font-size="28" font-weight="700" letter-spacing="3">ARAGÓN</text>
+  <text x="180" y="68" dominant-baseline="middle" text-anchor="middle" fill="#0A7E42" font-family="sans-serif" font-size="14" font-weight="600" letter-spacing="6">LOGISTICS</text>
+  <line x1="80" y1="48" x2="280" y2="48" stroke="#0A7E42" stroke-width="1" opacity="0.5"/>
+</svg>

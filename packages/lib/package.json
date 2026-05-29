@@ -1,0 +1,26 @@
+{
+  "name": "@aragon/lib",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./utils": "./src/utils.ts",
+    "./draco": "./src/draco/index.ts",
+    "./supabase/client": "./src/supabase/client.ts",
+    "./supabase/server": "./src/supabase/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.106.1"
+  },
+  "peerDependencies": {
+    "next": "14.2.35"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

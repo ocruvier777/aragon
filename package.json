@@ -1,0 +1,22 @@
+{
+  "name": "aragon",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "dev:public": "turbo run dev --filter=@aragon/public",
+    "dev:panel": "turbo run dev --filter=@aragon/panel",
+    "build:public": "turbo run build --filter=@aragon/public",
+    "build:panel": "turbo run build --filter=@aragon/panel"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
