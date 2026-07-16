@@ -1,0 +1,18 @@
+{
+  "name": "Aragón Operador",
+  "short_name": "Operador",
+  "description": "App de operadores de Transportes Aragón: navegación y rastreo en vivo.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A2342",
+  "theme_color": "#0A2342",
+  "icons": [
+    {
+      "src": "/isotipo-aragon-neg.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
