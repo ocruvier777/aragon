@@ -4,9 +4,18 @@
 
 export type EstatusEnvio =
   | "pendiente"
+  | "en_camino_a_recoleccion"
+  | "carga_recogida"
   | "en_transito"
   | "entregado"
   | "cancelado";
+
+/** Estatus en los que la unidad va en movimiento y se muestra el mapa en vivo. */
+export const ESTATUS_EN_MOVIMIENTO: EstatusEnvio[] = [
+  "en_camino_a_recoleccion",
+  "carga_recogida",
+  "en_transito",
+];
 
 export interface PosicionMock {
   lat: number;
@@ -30,10 +39,64 @@ export interface Envio {
   unidad_nombre: string;
   unidad_placas?: string;
   tracking_movil_id?: string;
+  operador_id?: string;
   notas_internas?: string;
   posicion_mock?: PosicionMock;
   created_at?: string;
   updated_at?: string;
+}
+
+/** Perfil de operador (ligado a auth.users). Tabla `operadores`. */
+export interface Operador {
+  id: string;
+  nombre: string;
+  telefono?: string;
+  unidad_nombre?: string;
+  unidad_placas?: string;
+  movil_id?: string;
+  activo: boolean;
+  created_at?: string;
+}
+
+export type TipoBitacora = "inicial" | "intermedio" | "final";
+
+/** Fila de la tabla `bitacora_km`: kilometraje que reporta el operador. */
+export interface BitacoraKm {
+  id: number;
+  envio_id: string;
+  operador_id?: string;
+  tipo: TipoBitacora;
+  kilometraje: number;
+  lat?: number;
+  lng?: number;
+  nota?: string;
+  created_at: string;
+}
+
+/** Fila de la tabla `posiciones`: GPS enviado por el operador. */
+export interface PosicionDB {
+  id: number;
+  envio_id: string;
+  operador_id?: string;
+  lat: number;
+  lng: number;
+  velocidad?: number;
+  rumbo?: number;
+  precision_m?: number;
+  bateria?: number;
+  created_at: string;
+}
+
+/** Fila de la tabla `eventos_envio`: bitácora de cambios de estatus. */
+export interface EventoEnvio {
+  id: number;
+  envio_id: string;
+  operador_id?: string;
+  estatus: EstatusEnvio;
+  lat?: number;
+  lng?: number;
+  nota?: string;
+  created_at: string;
 }
 
 export interface Posicion {
@@ -48,6 +111,7 @@ export interface Posicion {
 
 export interface TrackingResponse {
   envio: {
+    id: string;
     numero_guia: string;
     cliente_nombre: string;
     origen: string;
@@ -60,16 +124,6 @@ export interface TrackingResponse {
     descripcion_carga: string | null;
   };
   posicion: Posicion | null;
-}
-
-export interface Unidad {
-  id?: string;
-  nombre: string;
-  placas: string;
-  draco_movil_id: string;
-  draco_id: number;
-  propietario: string;
-  activa: boolean;
 }
 
 // ============================================================
