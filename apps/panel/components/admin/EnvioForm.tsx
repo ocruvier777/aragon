@@ -1,68 +1,142 @@
 "use client";
 
-import { useState } from "react";
-import { Input } from "@aragon/ui";
-import { Select } from "@aragon/ui";
-import { Button } from "@aragon/ui";
-import { Card } from "@aragon/ui";
-import { FLEET_UNITS } from "@aragon/lib/draco";
+import { useState, useEffect } from "react";
+import { Input, Select, Button, Card } from "@aragon/ui";
+import { Operador, Cliente } from "@aragon/lib/types";
+import { supabase } from "@aragon/lib/supabase/client";
 
 interface EnvioFormProps {
   onSubmit: (data: Record<string, string>) => void;
   loading?: boolean;
 }
 
-const unidadOptions = FLEET_UNITS.map((u) => ({
-  value: u.nombre,
-  label: `${u.nombre} (${u.placas}) — ${u.propietario}`,
-}));
+const NUEVO = "__nuevo__";
 
 export default function EnvioForm({ onSubmit, loading }: EnvioFormProps) {
+  const [operadores, setOperadores] = useState<Operador[]>([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [clienteId, setClienteId] = useState<string>(NUEVO);
   const [form, setForm] = useState({
     cliente_nombre: "",
     cliente_telefono: "",
     origen: "",
     destino: "",
     descripcion_carga: "",
-    unidad_nombre: "",
+    operador_id: "",
     fecha_entrega_estimada: "",
     notas_internas: "",
   });
 
-  function update(field: string, value: string) {
+  useEffect(() => {
+    fetch("/api/operadores")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) =>
+        setOperadores(
+          Array.isArray(data) ? data.filter((o: Operador) => o.activo) : []
+        )
+      )
+      .catch(() => setOperadores([]));
+
+    supabase
+      .from("clientes")
+      .select("*")
+      .order("nombre")
+      .then(({ data }) => setClientes((data as Cliente[]) ?? []));
+  }, []);
+
+  const operadorOptions = operadores.map((o) => ({
+    value: o.id,
+    label: `${o.nombre}${o.unidad_nombre ? ` — ${o.unidad_nombre}` : ""}${
+      o.unidad_placas ? ` (${o.unidad_placas})` : ""
+    }`,
+  }));
+
+  const clienteOptions = [
+    { value: NUEVO, label: "— Cliente nuevo —" },
+    ...clientes.map((c) => ({
+      value: c.id,
+      label: c.empresa ? `${c.nombre} (${c.empresa})` : c.nombre,
+    })),
+  ];
+
+  function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  function pickCliente(id: string) {
+    setClienteId(id);
+    if (id === NUEVO) {
+      setForm((prev) => ({
+        ...prev,
+        cliente_nombre: "",
+        cliente_telefono: "",
+      }));
+      return;
+    }
+    const c = clientes.find((x) => x.id === id);
+    if (c) {
+      setForm((prev) => ({
+        ...prev,
+        cliente_nombre: c.nombre,
+        cliente_telefono: c.telefono ?? "",
+      }));
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    const unit = FLEET_UNITS.find((u) => u.nombre === form.unidad_nombre);
+    // Cliente nuevo: guardarlo en el directorio para futuras cotizaciones/envíos.
+    if (clienteId === NUEVO && form.cliente_nombre.trim()) {
+      await supabase.from("clientes").insert({
+        nombre: form.cliente_nombre.trim(),
+        telefono: form.cliente_telefono.trim() || null,
+      });
+    }
+
+    const operador = operadores.find((o) => o.id === form.operador_id);
     onSubmit({
       ...form,
-      unidad_placas: unit?.placas || "",
-      tracking_movil_id: unit?.movil_id || "",
+      unidad_nombre: operador?.unidad_nombre || "",
+      unidad_placas: operador?.unidad_placas || "",
+      tracking_movil_id: operador?.movil_id || "",
     });
   }
+
+  const clienteExistente = clienteId !== NUEVO;
 
   return (
     <form onSubmit={handleSubmit}>
       <Card className="space-y-4">
         <h2 className="text-lg text-aragon-blue">Información del Cliente</h2>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Input
-            label="Nombre del cliente"
-            placeholder="Empresa o persona"
-            value={form.cliente_nombre}
-            onChange={(e) => update("cliente_nombre", e.target.value)}
-            required
-          />
-          <Input
-            label="Teléfono"
-            placeholder="55 1234 5678"
-            value={form.cliente_telefono}
-            onChange={(e) => update("cliente_telefono", e.target.value)}
-          />
-        </div>
+        <Select
+          label="Cliente"
+          options={clienteOptions}
+          value={clienteId}
+          onChange={(e) => pickCliente(e.target.value)}
+        />
+        {clienteExistente ? (
+          <div className="text-sm text-aragon-silver">
+            {form.cliente_nombre}
+            {form.cliente_telefono ? ` — ${form.cliente_telefono}` : ""}
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Input
+              label="Nombre del cliente"
+              placeholder="Empresa o persona"
+              value={form.cliente_nombre}
+              onChange={(e) => update("cliente_nombre", e.target.value)}
+              required
+            />
+            <Input
+              label="Teléfono"
+              placeholder="55 1234 5678"
+              value={form.cliente_telefono}
+              onChange={(e) => update("cliente_telefono", e.target.value)}
+            />
+          </div>
+        )}
       </Card>
 
       <Card className="space-y-4 mt-4">
@@ -91,10 +165,10 @@ export default function EnvioForm({ onSubmit, loading }: EnvioFormProps) {
         />
         <div className="grid sm:grid-cols-2 gap-4">
           <Select
-            label="Unidad asignada"
-            options={unidadOptions}
-            value={form.unidad_nombre}
-            onChange={(e) => update("unidad_nombre", e.target.value)}
+            label="Operador asignado"
+            options={operadorOptions}
+            value={form.operador_id}
+            onChange={(e) => update("operador_id", e.target.value)}
             required
           />
           <Input
