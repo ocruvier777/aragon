@@ -7,14 +7,14 @@ interface ClientLayoutProps {
   children: React.ReactNode;
 }
 
+const PUBLIC_ROUTES = ["/login", "/reset-password"];
+
 export default function ClientLayout({ children }: ClientLayoutProps) {
   const pathname = usePathname();
 
-  // Login page should be accessible without authentication
-  if (pathname === "/login") {
+  if (PUBLIC_ROUTES.includes(pathname)) {
     return <>{children}</>;
   }
 
-  // All other pages are protected
   return <ProtectedRoute>{children}</ProtectedRoute>;
 }
