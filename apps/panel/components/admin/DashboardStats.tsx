@@ -1,4 +1,4 @@
-import { Envio } from "@aragon/lib/types";
+import { Envio, ESTATUS_EN_MOVIMIENTO } from "@aragon/lib/types";
 
 interface DashboardStatsProps {
   envios: Envio[];
@@ -13,8 +13,9 @@ export default function DashboardStats({ envios }: DashboardStatsProps) {
       bg: "bg-aragon-blue/5",
     },
     {
-      label: "En tránsito",
-      value: envios.filter((e) => e.estatus === "en_transito").length,
+      label: "En ruta",
+      value: envios.filter((e) => ESTATUS_EN_MOVIMIENTO.includes(e.estatus))
+        .length,
       color: "text-aragon-info",
       bg: "bg-aragon-info/5",
     },

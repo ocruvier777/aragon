@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@aragon/lib/supabase/server";
 import { getUnitPosition } from "@aragon/lib/draco";
+import { ESTATUS_EN_MOVIMIENTO } from "@aragon/lib/types";
 
 export async function GET(
   _request: NextRequest,
@@ -22,7 +23,10 @@ export async function GET(
   }
 
   let posicion = null;
-  if (envio.estatus === "en_transito" && envio.tracking_movil_id) {
+  if (
+    ESTATUS_EN_MOVIMIENTO.includes(envio.estatus) &&
+    envio.tracking_movil_id
+  ) {
     try {
       const unit = await getUnitPosition(envio.tracking_movil_id);
       if (unit) {
@@ -43,6 +47,7 @@ export async function GET(
 
   return NextResponse.json({
     envio: {
+      id: envio.id,
       numero_guia: envio.numero_guia,
       cliente_nombre: envio.cliente_nombre,
       origen: envio.origen,

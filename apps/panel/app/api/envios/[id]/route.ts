@@ -27,6 +27,7 @@ export async function PATCH(
     "fecha_salida",
     "fecha_entrega_estimada",
     "fecha_entrega_real",
+    "operador_id",
     "unidad_nombre",
     "unidad_placas",
     "tracking_movil_id",
@@ -39,7 +40,11 @@ export async function PATCH(
     }
   }
 
-  if (body.estatus === "en_transito" && !body.fecha_salida) {
+  if (
+    (body.estatus === "en_camino_a_recoleccion" ||
+      body.estatus === "en_transito") &&
+    !body.fecha_salida
+  ) {
     updateData.fecha_salida = new Date().toISOString();
   }
   if (body.estatus === "entregado" && !body.fecha_entrega_real) {

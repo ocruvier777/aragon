@@ -10,6 +10,7 @@ const navItems = [
   { href: "/cotizador/tarifario", label: "Tarifario" },
   { href: "/cotizador/clientes", label: "Clientes" },
   { href: "/admin", label: "Envíos" },
+  { href: "/admin/operadores", label: "Operadores" },
 ];
 
 export default function Header() {
@@ -34,7 +35,10 @@ export default function Header() {
               item.href === "/cotizador"
                 ? pathname === "/cotizador" ||
                   pathname.startsWith("/cotizador/cotizaciones")
-                : pathname.startsWith(item.href);
+                : item.href === "/admin"
+                  ? pathname === "/admin" ||
+                    pathname.startsWith("/admin/envios")
+                  : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}

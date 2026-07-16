@@ -34,7 +34,8 @@ export async function middleware(request: NextRequest) {
   // Rutas de API protegidas → 401 si no hay sesión
   if (
     !user &&
-    (pathname.startsWith("/api/envios") || pathname.startsWith("/api/unidades"))
+    (pathname.startsWith("/api/envios") ||
+      pathname.startsWith("/api/operadores"))
   ) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
@@ -60,6 +61,6 @@ export const config = {
     "/cotizador/:path*",
     "/admin/:path*",
     "/api/envios/:path*",
-    "/api/unidades/:path*",
+    "/api/operadores/:path*",
   ],
 };

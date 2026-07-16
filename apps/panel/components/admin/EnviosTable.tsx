@@ -4,7 +4,7 @@ import { useState } from "react";
 import Badge from "@/components/ui/BadgeEnvio";
 import { Button } from "@aragon/ui";
 import { Envio, EstatusEnvio } from "@aragon/lib/types";
-import { formatFechaCorta } from "@aragon/lib/utils";
+import { formatFechaCorta, estatusLabel } from "@aragon/lib/utils";
 
 interface EnviosTableProps {
   envios: Envio[];
@@ -12,7 +12,14 @@ interface EnviosTableProps {
   onChangeStatus: (guia: string, status: EstatusEnvio) => void;
 }
 
-const statusOptions: EstatusEnvio[] = ["pendiente", "en_transito", "entregado", "cancelado"];
+const statusOptions: EstatusEnvio[] = [
+  "pendiente",
+  "en_camino_a_recoleccion",
+  "carga_recogida",
+  "en_transito",
+  "entregado",
+  "cancelado",
+];
 
 export default function EnviosTable({ envios, onCopyLink, onChangeStatus }: EnviosTableProps) {
   const [filtro, setFiltro] = useState<EstatusEnvio | "">("");
@@ -46,7 +53,7 @@ export default function EnviosTable({ envios, onCopyLink, onChangeStatus }: Envi
                   : "border-aragon-silver text-aragon-asphalt hover:bg-aragon-silver-light/30"
               }`}
             >
-              {s === "en_transito" ? "En tránsito" : s.charAt(0).toUpperCase() + s.slice(1)} ({count})
+              {estatusLabel(s)} ({count})
             </button>
           );
         })}
@@ -116,7 +123,7 @@ export default function EnviosTable({ envios, onCopyLink, onChangeStatus }: Envi
                               }}
                               className="w-full px-4 py-2 text-left text-sm hover:bg-aragon-silver-light/30 transition-colors"
                             >
-                              Cambiar a: {s === "en_transito" ? "En tránsito" : s.charAt(0).toUpperCase() + s.slice(1)}
+                              Cambiar a: {estatusLabel(s)}
                             </button>
                           ))}
                       </div>

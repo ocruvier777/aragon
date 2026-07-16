@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
       descripcion_carga: body.descripcion_carga || null,
       estatus: "pendiente",
       fecha_entrega_estimada: body.fecha_entrega_estimada || null,
+      operador_id: body.operador_id || null,
       unidad_nombre: body.unidad_nombre,
       unidad_placas: body.unidad_placas || null,
       tracking_movil_id: body.tracking_movil_id || null,

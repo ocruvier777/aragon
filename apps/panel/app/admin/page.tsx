@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Logo } from "@aragon/ui";
+import Header from "@/components/brand/Header";
 import Footer from "@/components/brand/Footer";
 import { Card } from "@aragon/ui";
 import { Button } from "@aragon/ui";
@@ -11,6 +11,7 @@ import { Skeleton } from "@aragon/ui";
 import DashboardStats from "@/components/admin/DashboardStats";
 import EnviosTable from "@/components/admin/EnviosTable";
 import { Envio, EstatusEnvio } from "@aragon/lib/types";
+import { estatusLabel } from "@aragon/lib/utils";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -68,43 +69,16 @@ export default function AdminDashboardPage() {
 
       if (res.ok) {
         await fetchEnvios();
-        showToast(
-          `Estatus de ${guia} cambiado a ${status === "en_transito" ? "En tránsito" : status}`
-        );
+        showToast(`Estatus de ${guia} cambiado a ${estatusLabel(status)}`);
       }
     } catch {
       showToast("Error actualizando estatus");
     }
   }
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-aragon-silver-light/10">
-      <header className="bg-aragon-blue">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/">
-              <Logo variant="dark" size="sm" />
-            </Link>
-            <span className="text-white text-sm font-medium hidden sm:inline">
-              Panel de Administración
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="text-white/70 hover:text-white hover:bg-white/10"
-          >
-            Cerrar sesión
-          </Button>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6 space-y-6">
         <div className="flex items-center justify-between">
