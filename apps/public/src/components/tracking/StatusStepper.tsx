@@ -1,8 +1,8 @@
 interface StatusStepperProps {
-  currentStep: number; // 0=pendiente, 1=en_transito, 2=entregado
+  currentStep: number; // 0=programado, 1=a recolección, 2=recogida, 3=en ruta, 4=entregado
 }
 
-const steps = ["Programado", "En tránsito", "Entregado"];
+const steps = ["Programado", "A recolección", "Recogida", "En ruta", "Entregado"];
 
 export default function StatusStepper({ currentStep }: StatusStepperProps) {
   return (

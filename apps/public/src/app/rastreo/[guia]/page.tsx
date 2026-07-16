@@ -13,8 +13,27 @@ import DataRow from "@/components/tracking/DataRow";
 import TrackingMap from "@/components/tracking/TrackingMap";
 import VehicleInfo from "@/components/tracking/VehicleInfo";
 import WhatsAppButton from "@/components/tracking/WhatsAppButton";
-import { TrackingResponse, Posicion } from "@aragon/lib/types";
+import {
+  TrackingResponse,
+  Posicion,
+  PosicionDB,
+  ESTATUS_EN_MOVIMIENTO,
+} from "@aragon/lib/types";
 import { formatFecha, estatusToStep } from "@aragon/lib/utils";
+import { supabase } from "@aragon/lib/supabase/client";
+
+function mapPos(row: PosicionDB, destino: string): Posicion {
+  const vel = row.velocidad ?? 0;
+  return {
+    lat: row.lat,
+    lng: row.lng,
+    velocidad: `${Math.round(vel)}km/h`,
+    direccion: destino,
+    bateria: row.bateria != null ? `${row.bateria}%` : "—",
+    ultima_actualizacion: row.created_at,
+    estatus_unidad: vel > 1 ? "EN MOVIMIENTO" : "DETENIDO",
+  };
+}
 
 export default function RastreoPage() {
   const params = useParams();
@@ -39,8 +58,11 @@ export default function RastreoPage() {
       if (json.posicion) {
         setPosicion(json.posicion);
         setLastUpdate(
-          json.posicion.ultima_actualizacion ||
-            new Date().toLocaleTimeString("es-MX")
+          json.posicion.ultima_actualizacion
+            ? new Date(json.posicion.ultima_actualizacion).toLocaleTimeString(
+                "es-MX"
+              )
+            : new Date().toLocaleTimeString("es-MX")
         );
       }
       setLoading(false);
@@ -53,11 +75,38 @@ export default function RastreoPage() {
     fetchTracking();
   }, [fetchTracking]);
 
+  // Suscripción en vivo a las posiciones del envío (Realtime) + polling de respaldo.
   useEffect(() => {
-    if (!data || data.envio.estatus !== "en_transito") return;
+    if (!data?.envio.id) return;
+    if (!ESTATUS_EN_MOVIMIENTO.includes(data.envio.estatus)) return;
+
+    const envioId = data.envio.id;
+    const destino = data.envio.destino;
+
+    const channel = supabase
+      .channel(`posiciones-${envioId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "posiciones",
+          filter: `envio_id=eq.${envioId}`,
+        },
+        (payload) => {
+          const row = payload.new as PosicionDB;
+          setPosicion(mapPos(row, destino));
+          setLastUpdate(new Date(row.created_at).toLocaleTimeString("es-MX"));
+        }
+      )
+      .subscribe();
 
     const interval = setInterval(fetchTracking, 30_000);
-    return () => clearInterval(interval);
+
+    return () => {
+      supabase.removeChannel(channel);
+      clearInterval(interval);
+    };
   }, [data, fetchTracking]);
 
   if (loading) {
@@ -92,9 +141,7 @@ export default function RastreoPage() {
               d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-          <h1 className="text-xl text-aragon-blue mb-2">
-            Guía no encontrada
-          </h1>
+          <h1 className="text-xl text-aragon-blue mb-2">Guía no encontrada</h1>
           <p className="text-aragon-silver text-sm mb-6">
             No encontramos un envío con la guía <strong>{guia}</strong>
           </p>
@@ -109,7 +156,8 @@ export default function RastreoPage() {
 
   const { envio } = data;
   const step = estatusToStep(envio.estatus);
-  const enMovimiento =
+  const enMovimiento = ESTATUS_EN_MOVIMIENTO.includes(envio.estatus);
+  const unidadEnMovimiento =
     posicion?.estatus_unidad === "EN MOVIMIENTO" ||
     (posicion?.velocidad && posicion.velocidad !== "0km/h");
 
@@ -158,7 +206,7 @@ export default function RastreoPage() {
           </Card>
         )}
 
-        {envio.estatus === "en_transito" && posicion && (
+        {enMovimiento && posicion && (
           <>
             <VehicleInfo
               posicion={{
@@ -167,23 +215,22 @@ export default function RastreoPage() {
                 velocidad: parseInt(posicion.velocidad) || 0,
                 direccion: posicion.direccion,
               }}
-              motorOn={!!enMovimiento}
+              motorOn={!!unidadEnMovimiento}
             />
             <TrackingMap
               lat={posicion.lat}
               lon={posicion.lng}
               velocidad={parseInt(posicion.velocidad) || 0}
               direccion={posicion.direccion}
-              motorOn={!!enMovimiento}
+              motorOn={!!unidadEnMovimiento}
             />
             <p className="text-xs text-aragon-silver text-center">
-              Última actualización: {lastUpdate} — Se actualiza cada 30
-              segundos
+              Última actualización: {lastUpdate} — En vivo
             </p>
           </>
         )}
 
-        {envio.estatus === "en_transito" && !posicion && (
+        {enMovimiento && !posicion && (
           <Card>
             <div className="text-center py-6">
               <svg
@@ -199,10 +246,10 @@ export default function RastreoPage() {
                   d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
                 />
               </svg>
-              <p className="font-medium">En tránsito</p>
+              <p className="font-medium">Unidad en ruta</p>
               <p className="text-sm text-aragon-silver mt-1">
-                Rastreo temporalmente no disponible. La señal GPS se
-                restablecerá en breve.
+                Esperando la señal GPS del operador. Se mostrará en cuanto
+                comparta su ubicación.
               </p>
             </div>
           </Card>
@@ -229,8 +276,7 @@ export default function RastreoPage() {
               </p>
               {envio.fecha_entrega_estimada && (
                 <p className="text-sm text-aragon-silver mt-1">
-                  Salida estimada:{" "}
-                  {formatFecha(envio.fecha_entrega_estimada)}
+                  Salida estimada: {formatFecha(envio.fecha_entrega_estimada)}
                 </p>
               )}
             </div>
