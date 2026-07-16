@@ -9,8 +9,10 @@
     "lint": "turbo run lint",
     "dev:public": "turbo run dev --filter=@aragon/public",
     "dev:panel": "turbo run dev --filter=@aragon/panel",
+    "dev:operador": "turbo run dev --filter=@aragon/operador",
     "build:public": "turbo run build --filter=@aragon/public",
-    "build:panel": "turbo run build --filter=@aragon/panel"
+    "build:panel": "turbo run build --filter=@aragon/panel",
+    "build:operador": "turbo run build --filter=@aragon/operador"
   },
   "devDependencies": {
     "turbo": "^2.3.3",
